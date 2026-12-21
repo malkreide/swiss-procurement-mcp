@@ -5,9 +5,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-Version in `pyproject.toml` und `server.json`: 0.20.0 — die Laufzeit-
-Abhängigkeiten ändern sich, `check_release_drift.py` verlangt deshalb eine neue
-Nummer. Minor, weil eine Python-Version wegfällt.
+## [0.20.0] - 2026-12-21
+
+Erstes Release seit 0.19.0 vom 27.9.2026. Am ausgelieferten Artefakt ändern
+sich nur die Voraussetzungen; das Verhalten des Servers bleibt gleich.
+
+Was Nutzende von 0.19.0 wissen müssen, nach Gewicht:
+
+- **Python 3.11 ist die Untergrenze.** Unter Python 3.10 installiert `pip`
+  weiterhin 0.19.0 und bleibt dort stehen. Python 3.10 erhält seit Oktober
+  2026 keine Sicherheitsupdates mehr, und `mcp` ab 2.4.0 läuft dort nicht.
+- **`mcp` 2.4.0 ist die Untergrenze.** Für MCP-Clients sichtbar: Eine
+  Anfrage nach einer Prompt, die es nicht gibt, kommt jetzt als `-32602`
+  (INVALID_PARAMS) statt `-32603` (INTERNAL_ERROR) zurück. Das ist die
+  Korrektur des SDK, nicht des Servers; der Server hat keine Prompts.
+- Python 3.13 ist neu getestet.
+
+Brechend nur für Installationen unter Python 3.10. Keine Änderung an Tools,
+Parametern oder Antwortfeldern. Die Einzelheiten folgen; die Einträge unter
+«Added» betreffen die CI und nicht das Artefakt.
 
 ### Removed
 
