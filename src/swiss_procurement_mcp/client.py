@@ -21,7 +21,7 @@ from __future__ import annotations
 import asyncio
 import random
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from typing import Any
 from urllib.parse import urlsplit
@@ -126,8 +126,8 @@ def parse_retry_after(resp: httpx.Response | None) -> float | None:
     if when is None:
         return None
     if when.tzinfo is None:  # RFC 9110 dates are GMT; a naive one means UTC
-        when = when.replace(tzinfo=timezone.utc)
-    return max(0.0, (when - datetime.now(timezone.utc)).total_seconds())
+        when = when.replace(tzinfo=UTC)
+    return max(0.0, (when - datetime.now(UTC)).total_seconds())
 
 
 def compute_delay(attempt: int, last_error: Exception | None) -> float:
@@ -157,7 +157,7 @@ def compute_delay(attempt: int, last_error: Exception | None) -> float:
 
 
 def utc_now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _assert_host_allowed(url: str) -> None:
@@ -260,12 +260,13 @@ class SimapClient:
                 # with every chunk, so a slowly trickling response outlives a
                 # per-operation limit without any single read expiring.
                 # `asyncio.wait_for` is the wall-clock bound the budget
-                # actually promises (`asyncio.timeout` needs 3.11; this repo
-                # supports 3.10).
+                # actually promises (`asyncio.timeout` would do the same now
+                # that 3.11 is the floor; `wait_for` is the path the tests
+                # cover).
                 response = await asyncio.wait_for(self._http.get(url, params=params), remaining)
                 response.raise_for_status()
                 return response.json()
-            except asyncio.TimeoutError as exc:  # budget gone, not just this try
+            except TimeoutError as exc:  # budget gone, not just this try
                 last_error = exc
                 break
             except httpx.HTTPStatusError as exc:

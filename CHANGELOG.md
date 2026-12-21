@@ -5,6 +5,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+Version in `pyproject.toml` und `server.json`: 0.20.0 — die Laufzeit-
+Abhängigkeiten ändern sich, `check_release_drift.py` verlangt deshalb eine neue
+Nummer. Minor, weil eine Python-Version wegfällt.
+
+### Removed
+
+- **Python 3.10 wird nicht mehr unterstützt** (`requires-python = ">=3.11"`).
+  `mcp` 2.4.0 (18.12.2026) setzt selbst Python ≥ 3.11 voraus; eine
+  3.10-Installation blieb damit auf `mcp` 2.3.x stehen, ohne weitere
+  SDK-Korrekturen. Python 3.10 erhält seit Oktober 2026 keine
+  Sicherheitsupdates mehr. Unter 3.10 installiert `pip` weiterhin 0.19.0.
+
+### Changed
+
+- **`mcp>=2.4.0,<3`** statt `>=2.0.0`. 2.4.0 meldet eine unbekannte Prompt als
+  `-32602` (INVALID_PARAMS) statt `-32603` (INTERNAL_ERROR). Ohne Untergrenze
+  löste die CI-Matrix zwei verschiedene SDKs auf — 3.10 bekam 2.3.x, 3.11+
+  2.4.0 —, und `test_no_protocol_error_falls_outside_the_standard_codes` war
+  ab dem 19.12.2026 nachts rot, am unveränderten Code.
+- **CI-Matrix 3.11 / 3.12 / 3.13** statt 3.10 / 3.11 / 3.12; `lint`, `live`,
+  `release-lag` und `publish` laufen auf 3.11. 3.13 war bis hierher
+  ungetestet, obwohl es mehr Downloads hatte als 3.10.
+- ruff-Ziel `py311`. Die zehn Funde daraus sind mechanisch und unter 3.11
+  gleichbedeutend: `datetime.timezone.utc` → `datetime.UTC`,
+  `asyncio.TimeoutError` → `TimeoutError`.
+
 ### Added
 
 - **Nächtlicher Job `release-lag` — wie lange liegen ausgelieferte

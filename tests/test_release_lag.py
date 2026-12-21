@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import check_release_lag as crl
 
-JETZT = datetime(2026, 9, 27, 12, 0, tzinfo=timezone.utc)
+JETZT = datetime(2026, 9, 27, 12, 0, tzinfo=UTC)
 
 _CFG = (
     "-c", "user.name=test",

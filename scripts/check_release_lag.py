@@ -49,7 +49,7 @@ import os
 import re
 import sys
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -65,7 +65,7 @@ def _jetzt() -> datetime:
     """Die Uhr fuer `main`. Eigene Funktion, damit Tests sie ersetzen koennen:
     Ihre Commit-Daten stehen fest, und gegen die echte Uhr gemessen kippt ein
     Test, sobald genug Tage vergangen sind — am 7.10.2026 passiert."""
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 @dataclass(frozen=True)
@@ -138,7 +138,7 @@ def pruefe(repo: Path, jetzt: datetime, schwelle_tage: int = DEFAULT_DAYS) -> Be
         "--reverse",
         # Unix-Zeitstempel, nicht `%cI`: Git 2.55 schreibt UTC als `...Z`, und
         # `datetime.fromisoformat` kennt das `Z` erst ab Python 3.11 — dieser
-        # Job laeuft auf 3.10. Lokal mit Git 2.43 (`+00:00`) war der Fehler
+        # Job lief damals auf 3.10. Lokal mit Git 2.43 (`+00:00`) war der Fehler
         # unsichtbar; erst die 3.10-Zelle der CI-Matrix mit dem neueren Git des
         # Runners traf beide Bedingungen zugleich.
         "--format=%H%x00%ct%x00%s",
@@ -148,7 +148,7 @@ def pruefe(repo: Path, jetzt: datetime, schwelle_tage: int = DEFAULT_DAYS) -> Be
     for zeile in linie:
         sha, zeitstempel, betreff = zeile.split("\x00", 2)
         if _aendert_auslieferung(repo, f"{sha}^1", sha):
-            datum = datetime.fromtimestamp(int(zeitstempel), tz=timezone.utc)
+            datum = datetime.fromtimestamp(int(zeitstempel), tz=UTC)
             ausgeliefert.append(Commit(sha, datum, betreff))
 
     if not ausgeliefert:

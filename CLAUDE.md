@@ -344,7 +344,7 @@ Quelle. `tests/test_ruff_pin_doc.py` fängt sie ab.
 Vor dem Lauf `ruff --version` prüfen: ein älteres ruff früher im `PATH`
 schlägt den Pin, ohne dass der Install etwas meldet.
 
-**Gates, wörtlich aus `ci.yml`** (Matrix: Python 3.10 / 3.11 / 3.12):
+**Gates, wörtlich aus `ci.yml`** (Matrix: Python 3.11 / 3.12 / 3.13):
 
 ```
 python -m py_compile src/swiss_procurement_mcp/server.py src/swiss_procurement_mcp/client.py
@@ -363,11 +363,22 @@ heisst — sie stehen in `ci.yml` vor den Unit-Tests. Die letzte Zeile ist
 kein PR-Gate: sie gehört dem geplanten Live-Lauf.
 
 **Die vier Jobs sind ungleich zugeschnitten.** `test` fährt die Matrix
-3.10/3.11/3.12, `lint` läuft ohne Matrix auf **3.10** — nicht auf 3.11 wie in
-den meisten Schwester-Servern. Ein `fail-fast: false` steht nicht da.
+3.11/3.12/3.13, `lint` läuft ohne Matrix auf **3.11**, ebenso `live` und
+`release-lag`. Ein `fail-fast: false` steht nicht da: Fällt eine Zelle, bricht
+GitHub die anderen ab — sie stehen dann auf «cancelled», nicht auf grün.
 
-**Die Matrix fährt kein 3.13.** Damit ist dies einer von zwei Servern im
-Portfolio (mit `swiss-holidays-mcp`), die das aktuellste Feld nicht testen.
+**Python 3.10 ist gestrichen** (Dezember 2026; Nummer und Anlass im
+CHANGELOG). Ein `mcp`-Release vom 18.12.2026 setzte Python ≥ 3.11 voraus, und
+ohne Lockfile in der CI löste die 3.10-Zelle danach weiter die ältere
+`mcp`-Linie auf, die übrigen die neue — die Matrix testete zwei verschiedene
+SDKs, und ein Test mit einem festen Fehlercode wurde in einer Zelle rot. Die
+Untergrenze in `pyproject.toml` schliesst das seither aus. Die
+`tomllib`-Ersatzpfade in `check_version_sync.py`, `check_ruff_pin.py` und
+`check_release_drift.py` bleiben trotzdem: Die Skripte werden im Portfolio
+geteilt, und Schwester-Repos fahren 3.10 noch.
+
+**Das neueste Feld fehlt weiterhin.** Mit 3.13 ist die Matrix näher dran,
+aber 3.14 testet sie nicht.
 
 **Ein vierter Job gatet mit: `docker`** («Docker build», `needs: [test]`). Er
 stand in keiner Liste. Sein `permissions`-Block hebt `actions: write` an, weil
