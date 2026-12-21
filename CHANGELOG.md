@@ -7,11 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Docker-Image auf Python 3.13** (`python:3.13-slim`, beide Stufen) statt
+  3.12. 3.13 liegt in der CI-Matrix; das Paket im Image ist unverändert.
 - **CI-Matrix um Python 3.14 erweitert** (3.11 / 3.12 / 3.13 / 3.14),
   Klassifikator `Programming Language :: Python :: 3.14` ergänzt. Unit-Suite
   und Live-Suite liefen lokal unter 3.14.6 grün, ohne Warnung, die unter
-  3.11 nicht auch auftritt. Am ausgelieferten Code ändert sich nichts; das
-  Docker-Image bleibt auf 3.12.
+  3.11 nicht auch auftritt. Am ausgelieferten Code ändert sich nichts.
 
 ## [0.20.0] - 2026-12-21
 

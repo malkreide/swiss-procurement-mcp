@@ -1,10 +1,12 @@
 # syntax=docker/dockerfile:1.7
 # Multi-stage build: install deps with pip into a venv, then ship a slim runtime.
 #
-# SEC-007. Pinned to 3.12 rather than the newest interpreter because CI tests
-# 3.11–3.14; shipping an image on a version no test ever runs against would put
-# the container outside the evidence the rest of this repo relies on.
-FROM python:3.12-slim AS builder
+# SEC-007. The interpreter must be one the CI matrix tests (3.11–3.14);
+# shipping an image on a version no test ever runs against would put the
+# container outside the evidence the rest of this repo relies on.
+# Both stages must name the same version — the venv built in `builder` links
+# to that stage's interpreter and breaks on any other.
+FROM python:3.13-slim AS builder
 
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1
@@ -18,7 +20,7 @@ RUN python -m venv /app/.venv \
 
 # ---------------------------------------------------------------------------
 
-FROM python:3.12-slim AS runtime
+FROM python:3.13-slim AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
