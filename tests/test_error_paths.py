@@ -30,6 +30,8 @@ reading the text.
 
 from __future__ import annotations
 
+from importlib.metadata import version
+
 import httpx
 import pytest
 import respx
@@ -179,11 +181,16 @@ async def test_protocol_error_carries_a_standardised_code() -> None:
 async def test_no_protocol_error_falls_outside_the_standard_codes() -> None:
     """The general form, so a regression to code 0 cannot pass unnoticed.
 
-    `get_prompt` answers `-32603` (INTERNAL_ERROR) rather than something
-    prompt-specific. In range, so it passes — but worth naming as imprecise: the
-    request was well-formed and named a prompt that does not exist, which is
-    nearer INVALID_PARAMS than an internal fault. Asserted against the range as
-    well as the literals, so the imprecision is recorded without being frozen.
+    An unknown prompt answered `-32603` (INTERNAL_ERROR) up to `mcp` 2.3 —
+    imprecise, since the request was well-formed and named a prompt that does
+    not exist. `mcp` 2.4.0 (18.12.2026) corrected it to `-32602`
+    (INVALID_PARAMS). The literal that froze the old code failed the next
+    night; that is the record of the change, not a defect in the server.
+
+    Which one applies depends on the installed SDK, and both are live: 2.4.0
+    requires Python >= 3.11, so the 3.10 job keeps resolving 2.3.x. The
+    expectation follows the installed version, so each matrix leg still pins
+    its own code exactly.
     """
     async with Client(mcp) as client:
         codes = []
@@ -195,7 +202,9 @@ async def test_no_protocol_error_falls_outside_the_standard_codes() -> None:
                 await call()
             codes.append(exc.value.error.code)
 
-    assert codes == [-32602, -32603]
+    sdk = tuple(int(part) for part in version("mcp").split(".")[:2])
+    unknown_prompt = -32602 if sdk >= (2, 4) else -32603
+    assert codes == [-32602, unknown_prompt], f"mcp {version('mcp')}: {codes}"
     assert all(c in PROTOCOL_ERROR_CODES for c in codes), codes
     assert 0 not in codes, "code 0 is back — OBS-001 has regressed to the 1.x behaviour"
 
