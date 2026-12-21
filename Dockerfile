@@ -2,7 +2,7 @@
 # Multi-stage build: install deps with pip into a venv, then ship a slim runtime.
 #
 # SEC-007. Pinned to 3.12 rather than the newest interpreter because CI tests
-# 3.10–3.12; shipping an image on a version no test ever runs against would put
+# 3.11–3.13; shipping an image on a version no test ever runs against would put
 # the container outside the evidence the rest of this repo relies on.
 FROM python:3.12-slim AS builder
 

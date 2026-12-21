@@ -39,7 +39,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -101,7 +101,7 @@ def get(path: str, **params: Any) -> tuple[int, Any]:
 
 def main() -> int:
     FIXTURES.mkdir(parents=True, exist_ok=True)
-    recorded_at = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    recorded_at = datetime.now(UTC).strftime("%Y-%m-%d")
     entries: list[dict[str, Any]] = []
     print(f"Zeichne auf von {BASE}")
 

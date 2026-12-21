@@ -89,7 +89,7 @@ path, no user authentication, and no personal data. Hardening in place:
 | Errors | Upstream 4xx bodies are truncated to 300 chars; network failures return a generic `degraded` envelope. No stack traces are surfaced to the model |
 | Stdout | Reserved for the JSON-RPC stream; the server writes no logs to stdout |
 | Scope | The ~200 write / `my/` / OIDC-protected simap endpoints (publishing, submissions) are deliberately not wrapped |
-| Tests | respx-mocked unit suite on every PR (3.10/3.11/3.12); live API tests gated to a nightly job |
+| Tests | respx-mocked unit suite on every PR (3.11/3.12/3.13); live API tests gated to a nightly job |
 
 ## Audit findings
 

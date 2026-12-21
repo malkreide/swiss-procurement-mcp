@@ -39,7 +39,7 @@ umgesetzte Härtung:
 | Fehler | Upstream-4xx-Antworten werden auf 300 Zeichen gekürzt; Netzwerkfehler liefern einen generischen `degraded`-Envelope. Es werden keine Stack-Traces an das Modell gegeben |
 | Stdout | Reserviert für den JSON-RPC-Stream; der Server schreibt keine Logs nach stdout |
 | Umfang | Die rund 200 schreibenden, `my/`- und OIDC-geschützten simap-Endpoints (Publikation, Einreichung) werden bewusst nicht gekapselt |
-| Tests | respx-mockierte Unit-Suite bei jedem PR (3.10/3.11/3.12); Live-API-Tests auf einen Nightly-Job beschränkt |
+| Tests | respx-mockierte Unit-Suite bei jedem PR (3.11/3.12/3.13); Live-API-Tests auf einen Nightly-Job beschränkt |
 
 ## Audit-Findings (26.07.2026)
 

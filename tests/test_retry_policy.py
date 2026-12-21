@@ -7,7 +7,7 @@ reference template. These assert the behaviour, not the constants.
 from __future__ import annotations
 
 import inspect
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from email.utils import format_datetime
 
 import httpx
@@ -37,7 +37,7 @@ def test_retry_after_reads_both_rfc9110_forms() -> None:
 
     assert client.parse_retry_after(resp(429, {"Retry-After": "120"})) == 120.0
 
-    later = format_datetime(datetime.now(timezone.utc) + timedelta(seconds=90))
+    later = format_datetime(datetime.now(UTC) + timedelta(seconds=90))
     seconds = client.parse_retry_after(resp(503, {"Retry-After": later}))
     assert seconds is not None and 80 < seconds <= 90
 

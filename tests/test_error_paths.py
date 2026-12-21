@@ -30,8 +30,6 @@ reading the text.
 
 from __future__ import annotations
 
-from importlib.metadata import version
-
 import httpx
 import pytest
 import respx
@@ -187,10 +185,9 @@ async def test_no_protocol_error_falls_outside_the_standard_codes() -> None:
     (INVALID_PARAMS). The literal that froze the old code failed the next
     night; that is the record of the change, not a defect in the server.
 
-    Which one applies depends on the installed SDK, and both are live: 2.4.0
-    requires Python >= 3.11, so the 3.10 job keeps resolving 2.3.x. The
-    expectation follows the installed version, so each matrix leg still pins
-    its own code exactly.
+    2.4.0 is the floor in `pyproject.toml` since 0.20.0, which dropped
+    Python 3.10 (2.4.0 requires 3.11), so every supported install gets the
+    corrected code and the literal is exact again.
     """
     async with Client(mcp) as client:
         codes = []
@@ -202,9 +199,7 @@ async def test_no_protocol_error_falls_outside_the_standard_codes() -> None:
                 await call()
             codes.append(exc.value.error.code)
 
-    sdk = tuple(int(part) for part in version("mcp").split(".")[:2])
-    unknown_prompt = -32602 if sdk >= (2, 4) else -32603
-    assert codes == [-32602, unknown_prompt], f"mcp {version('mcp')}: {codes}"
+    assert codes == [-32602, -32602]
     assert all(c in PROTOCOL_ERROR_CODES for c in codes), codes
     assert 0 not in codes, "code 0 is back — OBS-001 has regressed to the 1.x behaviour"
 
