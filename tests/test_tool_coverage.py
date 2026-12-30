@@ -30,6 +30,7 @@ from swiss_procurement_mcp.inputs import (
     StatusInput,
 )
 from swiss_procurement_mcp.server import (
+    INSTRUCTIONS,
     find_procurement_office,
     get_procurement_details,
     get_publication_history,
@@ -288,6 +289,42 @@ async def test_status_carries_attribution():
     respx.get(url__startswith=CANTONS_URL).mock(return_value=httpx.Response(200, json=[]))
     r = await source_status(StatusInput())
     assert r.source and "simap" in r.source.lower()
+
+
+# Abgeschrieben aus Ziff. 5 der AGB zur Nutzung des API von simap.ch (Version vom
+# 13.11.2023), nicht aus constants.py importiert: Ein Import wuerde jede
+# Umformulierung mitmachen und bliebe gruen.
+PFLICHTHINWEIS = (
+    "Dies ist keine amtliche Veröffentlichung. Massgebend sind die auf der Plattform "
+    "www.simap.ch veröffentlichten Daten."
+)
+
+
+@respx.mock
+async def test_eine_erfolgreiche_antwort_traegt_den_pflichthinweis_im_wortlaut(search_payload):
+    """Zwei Tools mit erfolgreicher Antwort. Der degradierte Weg setzt `source`
+    an einer eigenen Stelle und hat darunter einen eigenen Test."""
+    respx.get(SEARCH_URL).mock(return_value=httpx.Response(200, json=search_payload))
+    gut = await search_awards(AwardSearchInput(canton="ZH"))
+    assert gut.provenance != "degraded"
+    assert PFLICHTHINWEIS in gut.source
+
+    respx.get(url__startswith=CANTONS_URL).mock(return_value=httpx.Response(200, json=[]))
+    assert PFLICHTHINWEIS in (await source_status()).source
+
+
+@respx.mock
+async def test_auch_eine_degradierte_antwort_traegt_den_pflichthinweis():
+    respx.get(SEARCH_URL).mock(return_value=httpx.Response(500, text="boom"))
+    r = await search_awards(AwardSearchInput(canton="ZH"))
+    assert r.provenance == "degraded"
+    assert PFLICHTHINWEIS in r.source
+
+
+def test_die_instruktionen_verlangen_den_pflichthinweis():
+    """`source` erreicht nur, wer das Feld liest; die Anweisung, den Satz zu zeigen,
+    steht in den Instruktionen."""
+    assert PFLICHTHINWEIS in INSTRUCTIONS
 
 
 # --- search_awards ---------------------------------------------------------

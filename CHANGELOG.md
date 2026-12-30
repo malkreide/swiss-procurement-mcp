@@ -7,6 +7,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Vorgeschriebener Hinweis von simap.ch ergänzt, Nutzungsbedingungen genannt.**
+  Ziff. 5 der AGB zur Nutzung des API (Version vom 13.11.2023) verlangt den Satz
+  «Dies ist keine amtliche Veröffentlichung. Massgebend sind die auf der
+  Plattform www.simap.ch veröffentlichten Daten.» Er fehlte. Er steht jetzt im
+  Feld `source` jeder Antwort und in den Server-Instruktionen. Bisher
+  stand dort nur, es gebe keine Open-Data-Lizenz und es gälten die Bedingungen
+  von simap.ch. Neu steht, was diese erlauben und verlangen. READMEs und
+  SECURITY sind nachgeführt. Tools, Parameter und Antwortfelder bleiben gleich, der Text in
+  `source` ist länger.
+
+## [0.20.1] - 2026-12-30
+
+### Fixed
+
 - **Nicht auflösbarer Host liefert wieder `degraded` statt eines Fehlers.**
   Scheiterte die DNS-Auflösung von `www.simap.ch`, brachen alle neun Tools mit
   `isError: true` ab, auch `source_status`. Ursache: Seit 0.13.0 meldete

@@ -423,8 +423,33 @@ für den vollständigen Bericht.
 ## Lizenz
 
 MIT-Lizenz — siehe [LICENSE](LICENSE). Die Ausschreibungen sind amtliche
-Beschaffungspublikationen; simap.ch veröffentlicht keine explizite Open-Data-Lizenz,
-die Weiterverwendung richtet sich daher nach den simap.ch-Bedingungen (siehe Credits).
+Beschaffungspublikationen; für die Daten gilt nicht die MIT-Lizenz, sondern die AGB
+zur Nutzung des API von simap.ch.
+
+### Bedingungen für die Daten
+
+Grundlage sind die *AGB der Nutzung des API von simap.ch*, Version vom
+13. November 2023 ([simap.ch/de/about/legal](https://www.simap.ch/de/about/legal)).
+Das ist eine Zusammenfassung und keine Rechtsberatung. Vor einer eigenen Anwendung
+die aktuelle Fassung lesen.
+
+**Erlaubt** sind der Bezug von Publikationen über das API ohne Benutzerkonto
+(Ziff. 3 und 6), die kommerzielle Nutzung und die Weitergabe (Ziff. 4). Die Nutzung
+ist zurzeit gebührenfrei; der Verein kann Gebühren einführen (Ziff. 7).
+
+**Pflichten für alle, die diesen Server nutzen** (Ziff. 5):
+
+- Diesen Hinweis zusammen mit den Daten zeigen, wörtlich und auf Deutsch. Er steht
+  im Feld `source` jeder Antwort:
+  > Dies ist keine amtliche Veröffentlichung. Massgebend sind die auf der Plattform www.simap.ch veröffentlichten Daten.
+- Die Daten inhaltlich nicht verändern und Kommentare oder Einschätzungen sichtbar
+  davon trennen.
+- Nie den Eindruck einer amtlichen Veröffentlichung erwecken.
+- Berichtigungen weitergeben. Wer Daten speichert, gleicht sie erneut mit simap.ch ab.
+- Daten erst ab 8:00 Uhr des Erscheinungstages an Dritte geben. Der Server setzt das
+  **nicht** durch; er liefert, was das API liefert.
+- Diese Pflichten allen überbinden, die Zugang erhalten, zum Beispiel wenn der Server
+  für andere betrieben wird, und Missbrauch dem Verein melden.
 
 ## Autor
 
@@ -439,7 +464,7 @@ Siehe [CHANGELOG.md](CHANGELOG.md).
 ## Credits
 
 - Daten: [simap.ch](https://www.simap.ch) Lese-API v1.5.1, betrieben vom Verein simap.ch. API-Doku: [simap.ch/api-doc](https://www.simap.ch/api-doc) — maschinenlesbare OpenAPI-Spec unter [`/api/specifications/simap.yaml`](https://www.simap.ch/api/specifications/simap.yaml), gegen die ein Live-Test die Enum-Konstanten prüft. Anleitungen: [kissimap.ch](https://www.kissimap.ch/de/anleitungen).
-- Die zugrunde liegenden Ausschreibungen sind amtliche Beschaffungs-Bekanntmachungen Schweizer öffentlicher Stellen. simap.ch veröffentlicht **keine explizite Open-Data-Lizenz**; die Nutzung unterliegt den [simap.ch-Bedingungen](https://www.simap.ch/de/about/legal). Quelle als *simap.ch (Verein simap.ch)* angeben.
+- Die zugrunde liegenden Ausschreibungen sind amtliche Beschaffungs-Bekanntmachungen Schweizer öffentlicher Stellen. Eine Open-Data-Lizenz gibt es nicht; die API-AGB von simap.ch erlauben die Weiterverwendung unter Bedingungen, siehe [Bedingungen für die Daten](#bedingungen-für-die-daten). Quelle als *simap.ch (Verein simap.ch)* angeben.
 - Gebaut nach der Methodik `mcp-data-source-probe`.
 
 Der **Code** in diesem Repository ist MIT-lizenziert; die **Daten** gehören simap.ch und unterliegen deren Bedingungen (siehe oben). Public money, public code.
