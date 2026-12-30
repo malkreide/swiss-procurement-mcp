@@ -15,6 +15,7 @@ from __future__ import annotations
 import socket
 
 import pytest
+from httpcore import ConnectError
 
 from swiss_procurement_mcp import _net
 from swiss_procurement_mcp._net import (
@@ -78,13 +79,21 @@ def test_public_resolution_returns_the_address(monkeypatch) -> None:
     assert resolve_checked("example.test", 443) == "93.184.216.34"
 
 
-def test_unresolvable_name_is_refused(monkeypatch) -> None:
+def test_unresolvable_name_is_a_connect_error_not_a_refusal(monkeypatch) -> None:
+    """An outage, not a policy decision: the client has to be able to retry it."""
+
     def boom(*a, **k):
         raise socket.gaierror("nope")
 
     monkeypatch.setattr(socket, "getaddrinfo", boom)
-    with pytest.raises(BlockedAddressError, match="Cannot resolve"):
+    with pytest.raises(ConnectError, match="Cannot resolve"):
         resolve_checked("nx.example", 443)
+
+
+def test_an_empty_answer_is_a_connect_error(monkeypatch) -> None:
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: [])
+    with pytest.raises(ConnectError, match="no addresses"):
+        resolve_checked("empty.example", 443)
 
 
 def test_resolution_happens_exactly_once_per_connect(monkeypatch) -> None:

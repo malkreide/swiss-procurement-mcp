@@ -30,6 +30,8 @@ reading the text.
 
 from __future__ import annotations
 
+import socket
+
 import httpx
 import pytest
 import respx
@@ -152,6 +154,67 @@ async def test_degraded_is_distinguishable_from_an_empty_result() -> None:
     assert empty.structured_content["count"] == degraded.structured_content["count"] == 0
     assert empty.structured_content["provenance"] == "live_api"
     assert degraded.structured_content["provenance"] == "degraded"
+
+
+# One valid call per tool that reads simap.ch. The arguments are ones no other
+# test uses, so the shared cache cannot answer in place of the network.
+UNRESOLVABLE_CALLS = {
+    "search_procurements": {"query": "dns-ausfall"},
+    "search_procurements_detailed": {"query": "dns-ausfall"},
+    "search_awards": {"published_from": "2001-01-01", "published_until": "2001-01-02"},
+    "get_procurement_details": {
+        "project_id": "00000000-0000-4000-8000-00000000d115",
+        "publication_id": "00000000-0000-4000-8000-00000000d116",
+    },
+    "get_publication_history": {"publication_id": "00000000-0000-4000-8000-00000000d116"},
+    "search_cpv_codes": {"query": "dns-ausfall"},
+    "search_construction_codes": {"system": "bkp", "query": "dns-ausfall"},
+    "find_procurement_office": {"name_contains": "dns-ausfall", "language": "it"},
+}
+
+
+@pytest.fixture
+def unresolvable_host(monkeypatch):
+    """Make DNS fail, and nothing above it.
+
+    The tests above mock at the httpx layer (`respx`), which replaces the
+    transport and with it the resolver in `_net.py`. They stayed green while a
+    failed lookup escaped every handler, so this one enters below httpx.
+    """
+    lookups: list[str] = []
+
+    def boom(host, *args, **kwargs):
+        lookups.append(host)
+        raise socket.gaierror(socket.EAI_NONAME, "Name or service not known")
+
+    monkeypatch.setattr(socket, "getaddrinfo", boom)
+    return lookups
+
+
+@pytest.mark.parametrize("tool", sorted(UNRESOLVABLE_CALLS))
+async def test_unresolvable_host_is_degraded(tool, unresolvable_host) -> None:
+    async with Client(mcp) as client:
+        result = await client.call_tool(tool, {"args": UNRESOLVABLE_CALLS[tool]})
+
+    assert unresolvable_host, "no lookup happened, so this proved nothing about DNS"
+    assert result.is_error is False, result.content[0].text
+    assert result.structured_content["provenance"] == "degraded"
+
+
+async def test_source_status_reports_an_unresolvable_host(unresolvable_host) -> None:
+    """The tool a caller turns to for "is it down?" must survive it being down."""
+    async with Client(mcp) as client:
+        result = await client.call_tool("source_status", {})
+
+    assert unresolvable_host
+    assert result.is_error is False, result.content[0].text
+    assert '"reachable":false' in result.content[0].text.replace(" ", "")
+
+
+async def test_every_tool_is_covered_by_the_unresolvable_host_tests() -> None:
+    async with Client(mcp) as client:
+        names = {t.name for t in (await client.list_tools()).tools}
+    assert names == set(UNRESOLVABLE_CALLS) | {"source_status"}
 
 
 # --- protocol errors: the request itself was wrong ------------------------
