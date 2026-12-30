@@ -30,6 +30,12 @@ accepted implementation for exactly this reason.
 
 Applied at the connection layer rather than per call, so it also covers
 redirects: every hop opens its own connection and passes through here.
+
+**No answer is not a refusal.** A name that does not resolve is an outage and is
+raised as `httpcore.ConnectError`, which httpx maps to `httpx.ConnectError` — the
+same type a lookup without this module would produce, so the client's retry and
+the `degraded` envelope apply. `BlockedAddressError` is reserved for an address
+that was resolved and refused; it is deliberately not an httpx error.
 """
 
 from __future__ import annotations
@@ -39,7 +45,7 @@ import socket
 from typing import Any
 
 import httpx
-from httpcore import AnyIOBackend
+from httpcore import AnyIOBackend, ConnectError
 
 # Ranges an outbound request from this server has no business reaching. Kept as
 # networks rather than addresses so a range cannot be half-covered.
@@ -76,19 +82,20 @@ def is_blocked(address: str) -> bool:
 def resolve_checked(host: str, port: int) -> str:
     """Resolve `host` **once** and return an address that passed the blocklist.
 
-    Raises `BlockedAddressError` if the name does not resolve, or if every
-    address it resolves to is blocked. A name that resolves to a mix is treated
-    as blocked rather than "use the good one": a zone returning one public and
-    one private address is not a configuration this server should paper over.
+    Raises `ConnectError` if the name does not resolve, and
+    `BlockedAddressError` if any address it resolves to is blocked. A name that
+    resolves to a mix is treated as blocked rather than "use the good one": a
+    zone returning one public and one private address is not a configuration
+    this server should paper over.
     """
     try:
         infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
     except socket.gaierror as exc:
-        raise BlockedAddressError(f"Cannot resolve {host!r}: {exc}") from exc
+        raise ConnectError(f"Cannot resolve {host!r}: {exc}") from exc
 
     addresses = [info[4][0] for info in infos]
     if not addresses:
-        raise BlockedAddressError(f"{host!r} resolved to no addresses.")
+        raise ConnectError(f"{host!r} resolved to no addresses.")
 
     blocked = [a for a in addresses if is_blocked(a)]
     if blocked:

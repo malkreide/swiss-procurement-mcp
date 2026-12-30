@@ -5,6 +5,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Nicht auflösbarer Host liefert wieder `degraded` statt eines Fehlers.**
+  Scheiterte die DNS-Auflösung von `www.simap.ch`, brachen alle neun Tools mit
+  `isError: true` ab, auch `source_status`. Ursache: Seit 0.13.0 meldete
+  `_net.py` einen fehlgeschlagenen Lookup als `BlockedAddressError`, also als
+  Sicherheitsverweigerung, und die fängt weder die Wiederholungslogik noch der
+  `degraded`-Pfad. Ein fehlgeschlagener Lookup ist jetzt ein Verbindungsfehler
+  und wird wie jeder andere wiederholt. Eine aufgelöste, aber gesperrte
+  Adresse wird unverändert verweigert.
+
 ### Changed
 
 - **Docker-Image auf Python 3.13** (`python:3.13-slim`, beide Stufen) statt
