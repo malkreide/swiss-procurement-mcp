@@ -46,13 +46,24 @@ USER_AGENT = (
     f"swiss-procurement-mcp/{VERSION} (+https://github.com/malkreide/swiss-procurement-mcp)"
 )
 
+# Prescribed verbatim, in German, by section 5 of the simap.ch API terms
+# ("AGB der Nutzung des API", version of 13.11.2023). Do not translate, shorten
+# or rephrase it: whoever shows simap data has to show this sentence.
+OFFICIAL_NOTICE = (
+    "Dies ist keine amtliche Veröffentlichung. Massgebend sind die auf der Plattform "
+    "www.simap.ch veröffentlichten Daten."
+)
+
+# Until 0.20.1 this said that simap.ch publishes no explicit licence. There is
+# no open-data licence, but the API terms do grant reuse, with conditions.
 ATTRIBUTION = (
     "Data: simap.ch (Swiss public procurement platform), read API v1.5.1, operated "
-    "by the simap.ch association (www.simap.ch). The underlying tenders are official "
-    "public-procurement announcements by Swiss public bodies. simap.ch publishes no "
-    "explicit open-data licence; reuse is subject to the simap.ch terms "
-    "(www.simap.ch/de/about/legal). Unofficial client; publications remain "
-    "authoritative on the platform itself."
+    f"by the simap.ch association (www.simap.ch). {OFFICIAL_NOTICE} "
+    "The simap.ch API terms (version of 13.11.2023, www.simap.ch/de/about/legal) "
+    "allow reuse, including commercial reuse and passing data on, on conditions: show "
+    "the German notice above verbatim, do not alter the data, keep comments visibly "
+    "apart from it, and give it to third parties only from 08:00 on the day of "
+    "publication. Unofficial client."
 )
 
 DEFAULT_LANGUAGE = "de"

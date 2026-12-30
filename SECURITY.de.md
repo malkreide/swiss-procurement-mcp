@@ -88,10 +88,11 @@ Produktion. Die vollständigen Finding-Dokumente liegen unter
   das die Suche ausführt und die Top-*n*-Detaildatensätze parallel abruft
   (`asyncio.gather`) — die Anchor-Query ist so in einem Call beantwortbar.
 - **CH-004** (medium) — die Attribution nennt jetzt Quelle, Betreiber und
-  Bedingungen und benennt die Nutzungsgrundlage. simap.ch veröffentlicht **keine
-  explizite Open-Data-Lizenz**, daher wird keine behauptet; die Ausschreibungen
-  sind amtliche Bekanntmachungen, die Nutzung folgt den simap.ch-Bedingungen
-  (dokumentiert in `ATTRIBUTION`, README-Credits und im `source`-Feld jeder Antwort).
+  Bedingungen und benennt die Nutzungsgrundlage. Eine Open-Data-Lizenz gibt es
+  nicht, daher wird keine behauptet; die API-AGB von simap.ch (Version vom
+  13. November 2023) erlauben die Weiterverwendung unter Bedingungen und schreiben
+  einen Hinweis vor. Beides steht in `ATTRIBUTION`, im README und im `source`-Feld
+  jeder Antwort.
 
 **Akzeptiertes Risiko (profilbedingt zurückgestellt):** SCALE-002 (Stateful-LB)
 und SEC-009 (Session-Binding) — siehe [Akzeptierte Risiken](#akzeptierte-risiken)

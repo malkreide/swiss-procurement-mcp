@@ -262,10 +262,10 @@ ends at the floor.
   which runs the search and fetches the top-*n* detail records in parallel
   (`asyncio.gather`), so the anchor query is answered in one call.
 - **CH-004** (medium) — attribution now names the source, operator and terms and
-  states the reuse basis. simap.ch publishes **no explicit open-data licence**, so
-  none is asserted; the tenders are official public-procurement announcements and
-  reuse follows the simap.ch terms (documented in `ATTRIBUTION`, README Credits and
-  every response's `source` field).
+  states the reuse basis. There is no open-data licence, so none is asserted; the
+  simap.ch API terms (version of 13 November 2023) allow reuse on conditions and
+  prescribe a notice. Both are documented in `ATTRIBUTION`, the README and every
+  response's `source` field.
 
 **Accepted risk (deferred by profile):** SCALE-002 (stateful LB) and SEC-009
 (session binding) — see [Accepted risks](#accepted-risks) for the reasoning and

@@ -33,6 +33,7 @@ from .constants import (
     CANTON_INSTITUTION_IDS,
     CANTON_MATCH_MODES,
     CODE_SYSTEMS,
+    OFFICIAL_NOTICE,
     PROCESS_TYPES,
     PROJECT_SUB_TYPES,
     PUB_TYPES,
@@ -165,7 +166,10 @@ INSTRUCTIONS = (
     "by default, not the place of delivery; roughly 60% of publications carry no "
     "structured delivery address and are invisible to the delivery filter.\n"
     "\n"
-    "Answers are advisory. The publication on simap.ch itself stays authoritative."
+    "Answers are advisory. The publication on simap.ch itself stays authoritative. "
+    "The simap.ch API terms require that whoever shows this data shows this sentence with "
+    f'it, verbatim and in German: "{OFFICIAL_NOTICE}" Do not alter the data, and keep '
+    "your own summary or assessment visibly apart from it."
 )
 
 mcp = MCPServer(

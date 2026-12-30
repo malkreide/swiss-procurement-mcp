@@ -458,8 +458,32 @@ report.
 ## License
 
 MIT License — see [LICENSE](LICENSE). The tenders are official public-procurement
-announcements; simap.ch publishes no explicit open-data licence, so reuse follows
-the simap.ch terms (see Credits).
+announcements; the data is not covered by the MIT License but by the simap.ch
+API terms.
+
+### Terms for the data
+
+Based on the *AGB der Nutzung des API von simap.ch*, version of 13 November 2023
+([simap.ch/de/about/legal](https://www.simap.ch/de/about/legal); the German text
+is binding). This is a summary, not legal advice. Read the current version before
+you build on it.
+
+**Allowed:** reading publications through the API without an account (sections 3
+and 6), commercial use, and passing the data on (section 4). Use is free of charge
+at the moment; the association may introduce fees (section 7).
+
+**Required of whoever uses this server** (section 5):
+
+- Show this notice with the data, verbatim and in German. It is part of the
+  `source` field of every response:
+  > Dies ist keine amtliche Veröffentlichung. Massgebend sind die auf der Plattform www.simap.ch veröffentlichten Daten.
+- Do not alter the data, and keep comments and assessments visibly apart from it.
+- Never give the impression of an official publication.
+- Pass corrections on. If you store data, check it against simap.ch again.
+- Give data to third parties only from 08:00 on the day it is published. The server
+  does **not** enforce this; it returns what the API returns.
+- Pass these obligations on to everyone you give access to, for example when you
+  host the server for others, and report misuse to the association.
 
 ## Author
 
@@ -474,7 +498,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## Credits
 
 - Data: [simap.ch](https://www.simap.ch) read API v1.5.1, operated by the simap.ch association. API docs: [simap.ch/api-doc](https://www.simap.ch/api-doc) — machine-readable OpenAPI spec at [`/api/specifications/simap.yaml`](https://www.simap.ch/api/specifications/simap.yaml), which a live test checks the enum constants against. Guides: [kissimap.ch](https://www.kissimap.ch/de/anleitungen).
-- The underlying tenders are official public-procurement announcements by Swiss public bodies. simap.ch publishes **no explicit open-data licence**; reuse is subject to the [simap.ch terms](https://www.simap.ch/de/about/legal). Attribute the source as *simap.ch (Verein simap.ch)*.
+- The underlying tenders are official public-procurement announcements by Swiss public bodies. There is no open-data licence; the simap.ch API terms allow reuse on conditions, see [Terms for the data](#terms-for-the-data). Attribute the source as *simap.ch (Verein simap.ch)*.
 - Built following the `mcp-data-source-probe` methodology.
 
 The **code** in this repository is MIT licensed; the **data** is simap.ch's, under its terms (see above). Public money, public code.
